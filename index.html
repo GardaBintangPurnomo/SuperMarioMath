@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Math Bros: Faktorial, Permutasi & Kombinasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Press Start 2P, Silkscreen, & VT323 untuk nuansa retro Super Mario -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --sky-blue: #5c94fc;
+            --brick-red: #c84c0c;
+            --brick-highlight: #fc9838;
+            --question-gold: #fac000;
+            --pipe-green: #00a800;
+            --pipe-light: #80d010;
+            --pipe-dark: #005000;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            font-size: 1.25rem;
+            letter-spacing: 0.02em;
+            background-color: var(--sky-blue);
+            overflow-x: hidden;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, button, .font-pixel {
+            font-family: 'Press Start 2P', cursive;
+            line-height: 1.5;
+        }
+
+        .font-arcade-sub {
+            font-family: 'Silkscreen', cursive;
+        }
+
+        /* Animasi Awan Bergerak */
+        @keyframes floatCloud {
+            0% { transform: translateX(-140px); }
+            100% { transform: translateX(110vw); }
+        }
+
+        .cloud {
+            position: fixed;
+            z-index: 0;
+            opacity: 0.85;
+            pointer-events: none;
+            animation: floatCloud linear infinite;
+        }
+
+        /* Animasi Blok Tanda Tanya (?) */
+        @keyframes pulseBlock {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .q-block {
+            background: linear-gradient(135deg, #ffd84d 0%, #fac000 60%, #e09000 100%);
+            border: 4px solid #000;
+            box-shadow: inset 4px 4px 0px #fff3b0, inset -4px -4px 0px #b86000, 0 5px 0 rgba(0,0,0,0.35);
+            transition: transform 0.1s ease;
+        }
+
+        .q-block:hover {
+            animation: pulseBlock 0.6s infinite;
+        }
+
+        .q-block:active {
+            transform: translateY(4px);
+            box-shadow: inset 2px 2px 0px #fff3b0, 0 2px 0 rgba(0,0,0,0.35);
+        }
+
+        /* Blok Bata (Brick) */
+        .brick-block {
+            background-color: #c84c0c;
+            background-image: 
+                linear-gradient(335deg, rgba(0,0,0,0.3) 23px, transparent 23px),
+                linear-gradient(155deg, rgba(0,0,0,0.3) 23px, transparent 23px),
+                linear-gradient(335deg, rgba(0,0,0,0.3) 23px, transparent 23px),
+                linear-gradient(155deg, rgba(0,0,0,0.3) 23px, transparent 23px);
+            background-size: 58px 58px;
+            background-position: 0px 2px, 4px 35px, 29px 31px, 34px 6px;
+            border: 4px solid #000;
+            box-shadow: inset 3px 3px 0px #fc9838;
+        }
+
+        /* Pipa Hijau Mario (Warp Pipe) */
+        .warp-pipe-top {
+            background: linear-gradient(90deg, #005000 0%, #00a800 20%, #80d010 35%, #00a800 65%, #005000 100%);
+            border: 4px solid #000;
+            border-radius: 6px;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+        }
+
+        .warp-pipe-body {
+            background: linear-gradient(90deg, #005000 0%, #00a800 20%, #80d010 35%, #00a800 65%, #005000 100%);
+            border-left: 4px solid #000;
+            border-right: 4px solid #000;
+        }
+
+        /* Tanah & Rumput Mario di Bagian Bawah */
+        .mario-ground {
+            background-color: #c84c0c;
+            background-image: 
+                radial-gradient(#fcbcb0 15%, transparent 16%),
+                radial-gradient(#000 15%, transparent 16%);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            border-top: 8px solid #00a800;
+            box-shadow: inset 0 6px 0 #80d010;
+        }
+
+        /* Tombol Arcade Retro */
+        .btn-mario {
+            border: 4px solid #000;
+            box-shadow: inset 3px 3px 0px rgba(255,255,255,0.45), inset -3px -3px 0px rgba(0,0,0,0.35), 0 4px 0 #000;
+            transition: all 0.1s ease;
+        }
+
+        .btn-mario:hover {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+            box-shadow: inset 3px 3px 0px rgba(255,255,255,0.45), inset -3px -3px 0px rgba(0,0,0,0.35), 0 6px 0 #000;
+        }
+
+        .btn-mario:active {
+            transform: translateY(3px);
+            box-shadow: inset 2px 2px 0px rgba(0,0,0,0.3), 0 1px 0 #000;
+        }
+
+        /* Animasi Koin Berputar & Melompat */
+        @keyframes coinPop {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            50% { transform: translateY(-60px) scale(1.2) rotateY(180deg); opacity: 1; }
+            100% { transform: translateY(-85px) scale(1) rotateY(360deg); opacity: 0; }
+        }
+
+        .coin-pop-anim {
+            animation: coinPop 0.7s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* Animasi Lompatan Karakter */
+        @keyframes heroJump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-24px); }
+        }
+
+        .hero-jumping {
+            animation: heroJump 0.45s ease-in-out;
+        }
+
+        /* Animasi Getar saat Terkunci / Salah */
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .shake-anim {
+            animation: shakeError 0.4s ease-in-out;
+        }
+
+        /* Kartu Dialog Retro */
+        .retro-card {
+            background: #fffdf7;
+            border: 4px solid #000;
+            box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.35);
+            border-radius: 16px;
+        }
+
+        /* Status World Terkunci & Animasi Buka Gembok */
+        .world-locked {
+            filter: grayscale(0.75) brightness(0.88);
+            background: #e2e8f0;
+        }
+
+        @keyframes unlockBounce {
+            0% { transform: scale(1) rotate(0deg); }
+            30% { transform: scale(1.25) rotate(-12deg); }
+            60% { transform: scale(1.25) rotate(12deg); }
+            100% { transform: scale(0) rotate(0deg); opacity: 0; }
+        }
+
+        .unlock-anim {
+            animation: unlockBounce 0.5s ease-in-out forwards;
+        }
+
+        /* Print styles untuk Sertifikat Refleksi */
+        @media print {
+            body * { visibility: hidden; }
+            #certificate-printable, #certificate-printable * { visibility: visible; }
+            #certificate-printable {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col text-slate-900 relative">
+
+    <!-- Dekorasi Awan Melayang di Latar Belakang -->
+    <div id="clouds-container" aria-hidden="true"></div>
+
+    <!-- Container Efek Koin Melayang saat Klik -->
+    <div id="fx-layer" class="fixed inset-0 pointer-events-none z-50"></div>
+
+    <!-- Banner Notifikasi Unlock World -->
+    <div id="unlock-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-yellow-400 border-4 border-black px-4 py-2.5 rounded-2xl shadow-[0_6px_0_#000] text-center w-[90%] max-w-sm">
+        <div class="font-pixel text-[10px] sm:text-xs text-black" id="unlock-toast-text">🔓 WORLD 1-2 UNLOCKED!</div>
+    </div>
+
+    <!-- HUD ATAS (Selalu Tampil Jelas di Bagian Atas Layar) -->
+    <header id="game-hud" class="sticky top-0 z-40 bg-slate-900/95 text-white border-b-4 border-black px-2.5 py-2 sm:px-6 shadow-lg">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Kiri: Nama & Tombol Peta Utama -->
+            <div class="flex items-center gap-2">
+                <button id="btn-hud-map" onclick="sfxClick(); goToWorld('hub')" class="hidden btn-mario bg-red-600 text-white px-2.5 py-1.5 rounded-lg font-pixel text-[9px] sm:text-xs items-center gap-1" title="Kembali ke Peta Dunia">
+                    <span>🏰</span> <span>PETA</span>
+                </button>
+                <div>
+                    <div class="font-pixel text-[9px] sm:text-xs text-yellow-300" id="hud-player-name">MARIO MATH</div>
+                    <div class="text-xs sm:text-sm text-sky-300 font-bold leading-tight" id="hud-world-label">START • KERAJAAN JAMUR</div>
+                </div>
+            </div>
+
+            <!-- Tengah: Koin, Skor & Nyawa -->
+            <div class="flex items-center gap-2.5 sm:gap-5 bg-black/60 px-2.5 py-1 rounded-xl border-2 border-slate-700">
+                <div class="flex items-center gap-1" title="Koin">
+                    <span class="inline-block w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-yellow-400 border-2 border-black text-center text-[10px] font-bold text-amber-900 leading-3 sm:leading-4">¢</span>
+                    <span class="font-pixel text-[10px] sm:text-xs text-yellow-300" id="hud-coins">000</span>
+                </div>
+                <div class="flex items-center gap-1" title="Skor">
+                    <span class="text-[9px] sm:text-xs text-slate-300 font-pixel">SKOR</span>
+                    <span class="font-pixel text-[10px] sm:text-xs text-white" id="hud-score">0000</span>
+                </div>
+                <div class="flex items-center gap-0.5 text-xs sm:text-sm" id="hud-hearts" title="Nyawa">
+                    <span>❤️</span><span>❤️</span><span>❤️</span>
+                </div>
+            </div>
+
+            <!-- Kanan: Kontrol BGM & SFX -->
+            <div class="flex items-center gap-1.5">
+                <button id="btn-toggle-bgm" onclick="toggleBGM()" class="btn-mario bg-emerald-500 text-white px-2 py-1 rounded-lg text-[9px] sm:text-[10px] font-bold flex items-center gap-1" title="Musik Latar">
+                    <span id="bgm-icon">🎵</span>
+                    <span id="bgm-text">BGM</span>
+                </button>
+                <button id="btn-toggle-sfx" onclick="toggleSFX()" class="btn-mario bg-amber-400 text-black px-2 py-1 rounded-lg text-[9px] sm:text-[10px] font-bold flex items-center gap-1" title="Efek Suara">
+                    <span id="sfx-icon">🔊</span>
+                    <span id="sfx-text">SFX</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- AREA UTAMA KONTEN GAME (Langsung di Bagian Atas tanpa Spacer Kosong) -->
+    <main class="relative z-10 flex-grow flex flex-col items-center justify-start pt-4 pb-8 px-3 sm:pt-6 sm:px-6 max-w-6xl w-full mx-auto">
+
+        <!-- ========================================================= -->
+        <!-- 0. LAYAR PEMBUKA (START SCREEN)                           -->
+        <!-- ========================================================= -->
+        <section id="screen-start" class="w-full max-w-2xl text-center">
+            <!-- Dekorasi Blok & Koin Atas -->
+            <div class="flex justify-center items-center gap-3 sm:gap-4 mb-4">
+                <div class="brick-block w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-white font-pixel text-[10px] sm:text-xs shadow-md">!</div>
+                <div class="q-block w-11 h-11 sm:w-14 sm:h-14 rounded-lg flex items-center justify-center font-pixel text-lg sm:text-xl text-amber-950 cursor-pointer" onclick="triggerCoinPop(event); sfxCoin();">?</div>
+                <div class="brick-block w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-white font-pixel text-[10px] sm:text-xs shadow-md">n!</div>
+                <div class="q-block w-11 h-11 sm:w-14 sm:h-14 rounded-lg flex items-center justify-center font-pixel text-lg sm:text-xl text-amber-950 cursor-pointer" onclick="triggerCoinPop(event); sfxCoin();">?</div>
+                <div class="brick-block w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-white font-pixel text-[10px] sm:text-xs shadow-md">C</div>
+            </div>
+
+            <!-- Banner Judul Ala Super Mario -->
+            <div class="bg-[#c84c0c] border-4 border-black rounded-2xl p-4 sm:p-7 shadow-[0_8px_0_#000] mb-5 relative overflow-hidden">
+                <div class="inline-block bg-yellow-400 text-black font-pixel text-[9px] sm:text-xs px-3 py-1 rounded-full border-2 border-black mb-2.5">
+                    ★ EDISI MATEMATIKA SMA ★
+                </div>
+                <h1 class="font-pixel text-xl sm:text-4xl text-white drop-shadow-[3px_3px_0_#000] tracking-wide mb-2">
+                    SUPER MATH BROS
+                </h1>
+                <p class="font-pixel text-[10px] sm:text-sm text-yellow-300 drop-shadow-[2px_2px_0_#000]">
+                    FAKTORIAL • PERMUTASI • KOMBINASI
+                </p>
+
+                <!-- Karakter Pixel SVG Mario-Style & Objek Mario -->
+                <div class="mt-5 flex justify-center items-end gap-5 sm:gap-7">
+                    <!-- Pipa Hijau -->
+                    <div class="w-11 flex flex-col items-center">
+                        <div class="warp-pipe-top w-13 h-4"></div>
+                        <div class="warp-pipe-body w-10 h-9"></div>
+                    </div>
+                    <!-- Hero Avatar -->
+                    <div id="start-hero" class="cursor-pointer transition-transform hover:scale-110" onclick="sfxJump(); this.classList.add('hero-jumping'); setTimeout(()=>this.classList.remove('hero-jumping'), 450);" title="Klik aku untuk melompat!">
+                        <svg width="58" height="58" viewBox="0 0 16 16" class="drop-shadow-[3px_3px_0_rgba(0,0,0,0.5)]">
+                            <rect x="4" y="1" width="7" height="2" fill="#e60012"/>
+                            <rect x="3" y="3" width="10" height="2" fill="#e60012"/>
+                            <rect x="3" y="5" width="3" height="3" fill="#4a2511"/>
+                            <rect x="6" y="5" width="6" height="4" fill="#ffcc99"/>
+                            <rect x="10" y="6" width="2" height="1" fill="#000"/>
+                            <rect x="9" y="8" width="4" height="1" fill="#4a2511"/>
+                            <rect x="4" y="9" width="8" height="4" fill="#0055d4"/>
+                            <rect x="3" y="9" width="2" height="3" fill="#e60012"/>
+                            <rect x="11" y="9" width="2" height="3" fill="#e60012"/>
+                            <rect x="5" y="10" width="1" height="1" fill="#fac000"/>
+                            <rect x="10" y="10" width="1" height="1" fill="#fac000"/>
+                            <rect x="3" y="13" width="4" height="2" fill="#4a2511"/>
+                            <rect x="9" y="13" width="4" height="2" fill="#4a2511"/>
+                        </svg>
+                    </div>
+                    <!-- Jamur Super -->
+                    <div class="cursor-pointer transition-transform hover:scale-110" onclick="sfxPowerUp(); triggerCoinPop(event);" title="Power-Up Matematika!">
+                        <svg width="44" height="44" viewBox="0 0 16 16" class="drop-shadow-[2px_2px_0_rgba(0,0,0,0.4)]">
+                            <rect x="4" y="2" width="8" height="2" fill="#e60012"/>
+                            <rect x="2" y="4" width="12" height="5" fill="#e60012"/>
+                            <rect x="4" y="4" width="3" height="3" fill="#ffffff"/>
+                            <rect x="9" y="5" width="3" height="3" fill="#ffffff"/>
+                            <rect x="4" y="9" width="8" height="5" fill="#ffe6cc"/>
+                            <rect x="6" y="10" width="1" height="2" fill="#000"/>
+                            <rect x="9" y="10" width="1" height="2" fill="#000"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Nama Pemain & Tombol Mulai -->
+            <div class="retro-card p-4 sm:p-6 max-w-md mx-auto">
+                <label for="player-name-input" class="block font-pixel text-[10px] sm:text-xs text-slate-800 mb-2">
+                    MASUKKAN NAMA PETUALANG:
+                </label>
+                <input type="text" id="player-name-input" maxlength="18" placeholder="Contoh: Budi / Siti" 
+                    class="w-full px-4 py-2.5 text-center font-bold text-xl border-4 border-black rounded-xl bg-amber-50 focus:outline-none focus:bg-yellow-100 mb-3.5" />
+                
+                <button onclick="startGame()" class="btn-mario w-full bg-[#00a800] hover:bg-[#00c000] text-white font-pixel text-xs sm:text-sm py-3.5 px-5 rounded-xl cursor-pointer flex items-center justify-center gap-2.5">
+                    <span>▶</span> MULAI PETUALANGAN
+                </button>
+                <p class="text-sm text-slate-700 mt-2.5 font-semibold">
+                    🔊 Musik 8-bit & SFX otomatis aktif saat mulai!
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 1. PETA UTAMA (WORLD SELECT HUB)                          -->
+        <!-- ========================================================= -->
+        <section id="screen-hub" class="hidden w-full">
+            <div class="text-center mb-5">
+                <div class="inline-block bg-black/75 text-yellow-300 font-pixel text-[10px] sm:text-xs px-4 py-1.5 rounded-full border-2 border-yellow-400 mb-2">
+                    PILIH PIPA DUNIA BELAJARMU
+                </div>
+                <h2 class="font-pixel text-lg sm:text-2xl text-white drop-shadow-[3px_3px_0_#000]">
+                    PETA KERAJAAN KOMBINATORIKA
+                </h2>
+            </div>
+
+            <!-- Grid 4 Kartu Unsur Pembelajaran -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                
+                <!-- WORLD 1-1: TUJUAN PEMBELAJARAN (TERBUKA SEJAK AWAL) -->
+                <div id="card-world-1" class="retro-card p-4 sm:p-5 flex flex-col justify-between items-center text-center relative hover:-translate-y-1 transition-all">
+                    <div id="badge-world-1" class="hidden absolute -top-3 -right-3 bg-yellow-400 border-3 border-black text-black font-pixel text-[9px] px-2.5 py-1 rounded-full shadow">
+                        ★ SELESAI
+                    </div>
+                    <div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-red-600 mb-2">WORLD 1-1</div>
+                        <div onclick="attemptEnterWorld(1, 'tujuan')" class="q-block w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-xl flex items-center justify-center font-pixel text-2xl sm:text-3xl text-amber-950 cursor-pointer mb-3">
+                            ?
+                        </div>
+                        <h3 class="font-arcade-sub font-bold text-base sm:text-lg text-slate-900 mb-1">Tujuan Pembelajaran</h3>
+                        <p class="text-base text-slate-700 mb-3 leading-snug">
+                            Pecahkan Blok Misteri untuk mengetahui misi & target belajarmu hari ini!
+                        </p>
+                    </div>
+                    <div class="w-full">
+                        <div class="w-20 mx-auto mb-2.5">
+                            <div class="warp-pipe-top h-3.5 w-full"></div>
+                            <div class="warp-pipe-body h-4 w-16 mx-auto"></div>
+                        </div>
+                        <button onclick="attemptEnterWorld(1, 'tujuan')" class="btn-mario w-full bg-amber-400 text-black font-pixel text-[10px] sm:text-xs py-3 rounded-xl">
+                            MASUK 1-1
+                        </button>
+                    </div>
+                </div>
+
+                <!-- WORLD 1-2: MATERI (TERKUNCI AWALNYA) -->
+                <div id="card-world-2" class="retro-card world-locked p-4 sm:p-5 flex flex-col justify-between items-center text-center relative transition-all">
+                    <div id="badge-world-2" class="hidden absolute -top-3 -right-3 bg-yellow-400 border-3 border-black text-black font-pixel text-[9px] px-2.5 py-1 rounded-full shadow z-20">
+                        ★ SELESAI
+                    </div>
+                    <!-- Overlay Gembok World 1-2 -->
+                    <div id="lock-overlay-2" onclick="attemptEnterWorld(2, 'materi')" class="absolute inset-0 bg-slate-900/50 rounded-xl z-10 flex flex-col items-center justify-center p-4 cursor-pointer">
+                        <div id="lock-icon-2" class="text-4xl sm:text-5xl drop-shadow-[3px_3px_0_#000] mb-2">🔒</div>
+                        <span class="bg-black text-yellow-300 font-pixel text-[8px] sm:text-[9px] px-2.5 py-1 rounded-lg border-2 border-yellow-400">
+                            SELESAIKAN 1-1
+                        </span>
+                    </div>
+                    <div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-blue-600 mb-2">WORLD 1-2</div>
+                        <div onclick="attemptEnterWorld(2, 'materi')" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-sky-100 border-4 border-black rounded-xl flex items-center justify-center cursor-pointer mb-3 shadow-md hover:scale-105 transition-transform">
+                            <span class="text-3xl sm:text-4xl">🍄</span>
+                        </div>
+                        <h3 class="font-arcade-sub font-bold text-base sm:text-lg text-slate-900 mb-1">Materi & Lab Rumus</h3>
+                        <p class="text-base text-slate-700 mb-3 leading-snug">
+                            Pelajari konsep Faktorial (n!), Permutasi, Kombinasi + Kalkulator Interaktif!
+                        </p>
+                    </div>
+                    <div class="w-full">
+                        <div class="w-20 mx-auto mb-2.5">
+                            <div class="warp-pipe-top h-3.5 w-full"></div>
+                            <div class="warp-pipe-body h-4 w-16 mx-auto"></div>
+                        </div>
+                        <button id="btn-world-2" onclick="attemptEnterWorld(2, 'materi')" class="btn-mario w-full bg-slate-500 text-white font-pixel text-[10px] sm:text-xs py-3 rounded-xl">
+                            🔒 TERKUNCI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- WORLD 1-3: LATSOL (TERKUNCI AWALNYA) -->
+                <div id="card-world-3" class="retro-card world-locked p-4 sm:p-5 flex flex-col justify-between items-center text-center relative transition-all">
+                    <div id="badge-world-3" class="hidden absolute -top-3 -right-3 bg-yellow-400 border-3 border-black text-black font-pixel text-[9px] px-2.5 py-1 rounded-full shadow z-20">
+                        ★ SELESAI
+                    </div>
+                    <!-- Overlay Gembok World 1-3 -->
+                    <div id="lock-overlay-3" onclick="attemptEnterWorld(3, 'latsol')" class="absolute inset-0 bg-slate-900/50 rounded-xl z-10 flex flex-col items-center justify-center p-4 cursor-pointer">
+                        <div id="lock-icon-3" class="text-4xl sm:text-5xl drop-shadow-[3px_3px_0_#000] mb-2">🔒</div>
+                        <span class="bg-black text-yellow-300 font-pixel text-[8px] sm:text-[9px] px-2.5 py-1 rounded-lg border-2 border-yellow-400">
+                            SELESAIKAN 1-2
+                        </span>
+                    </div>
+                    <div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-emerald-700 mb-2">WORLD 1-3</div>
+                        <div onclick="attemptEnterWorld(3, 'latsol')" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-emerald-100 border-4 border-black rounded-xl flex items-center justify-center cursor-pointer mb-3 shadow-md hover:scale-105 transition-transform">
+                            <span class="text-3xl sm:text-4xl">⭐</span>
+                        </div>
+                        <h3 class="font-arcade-sub font-bold text-base sm:text-lg text-slate-900 mb-1">Latsol & Tantangan</h3>
+                        <p class="text-base text-slate-700 mb-3 leading-snug">
+                            Taklukkan 5 Latihan Soal & 5 Soal Tantangan Boss Kastil beropsi A–E!
+                        </p>
+                    </div>
+                    <div class="w-full">
+                        <div class="w-20 mx-auto mb-2.5">
+                            <div class="warp-pipe-top h-3.5 w-full"></div>
+                            <div class="warp-pipe-body h-4 w-16 mx-auto"></div>
+                        </div>
+                        <button id="btn-world-3" onclick="attemptEnterWorld(3, 'latsol')" class="btn-mario w-full bg-slate-500 text-white font-pixel text-[10px] sm:text-xs py-3 rounded-xl">
+                            🔒 TERKUNCI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- WORLD 1-4: REFLEKSI (TERKUNCI AWALNYA) -->
+                <div id="card-world-4" class="retro-card world-locked p-4 sm:p-5 flex flex-col justify-between items-center text-center relative transition-all">
+                    <div id="badge-world-4" class="hidden absolute -top-3 -right-3 bg-yellow-400 border-3 border-black text-black font-pixel text-[9px] px-2.5 py-1 rounded-full shadow z-20">
+                        ★ SELESAI
+                    </div>
+                    <!-- Overlay Gembok World 1-4 -->
+                    <div id="lock-overlay-4" onclick="attemptEnterWorld(4, 'refleksi')" class="absolute inset-0 bg-slate-900/50 rounded-xl z-10 flex flex-col items-center justify-center p-4 cursor-pointer">
+                        <div id="lock-icon-4" class="text-4xl sm:text-5xl drop-shadow-[3px_3px_0_#000] mb-2">🔒</div>
+                        <span class="bg-black text-yellow-300 font-pixel text-[8px] sm:text-[9px] px-2.5 py-1 rounded-lg border-2 border-yellow-400">
+                            SELESAIKAN 1-3
+                        </span>
+                    </div>
+                    <div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-purple-700 mb-2">WORLD 1-4</div>
+                        <div onclick="attemptEnterWorld(4, 'refleksi')" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-purple-100 border-4 border-black rounded-xl flex items-center justify-center cursor-pointer mb-3 shadow-md hover:scale-105 transition-transform">
+                            <span class="text-3xl sm:text-4xl">🏰</span>
+                        </div>
+                        <h3 class="font-arcade-sub font-bold text-base sm:text-lg text-slate-900 mb-1">Kastil Refleksi</h3>
+                        <p class="text-base text-slate-700 mb-3 leading-snug">
+                            Evaluasi pemahamanmu, tulis kesimpulan, dan cetak Sertifikat Petualangan!
+                        </p>
+                    </div>
+                    <div class="w-full">
+                        <div class="w-20 mx-auto mb-2.5">
+                            <div class="warp-pipe-top h-3.5 w-full"></div>
+                            <div class="warp-pipe-body h-4 w-16 mx-auto"></div>
+                        </div>
+                        <button id="btn-world-4" onclick="attemptEnterWorld(4, 'refleksi')" class="btn-mario w-full bg-slate-500 text-white font-pixel text-[10px] sm:text-xs py-3 rounded-xl">
+                            🔒 TERKUNCI
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. WORLD 1-1: TUJUAN PEMBELAJARAN                         -->
+        <!-- ========================================================= -->
+        <section id="screen-tujuan" class="hidden w-full max-w-4xl">
+            <div class="retro-card p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-4 border-black pb-4 mb-5">
+                    <div>
+                        <span class="font-pixel text-xs text-red-600">WORLD 1-1 • MISI AWAL</span>
+                        <h2 class="font-pixel text-base sm:text-2xl text-slate-900 mt-1">TUJUAN PEMBELAJARAN</h2>
+                    </div>
+                    <button onclick="sfxClick(); goToWorld('hub')" class="btn-mario bg-slate-200 text-black font-pixel text-[10px] sm:text-xs px-3.5 py-2.5 rounded-xl">
+                        ← KEMBALI KE PETA
+                    </button>
+                </div>
+
+                <p class="text-slate-700 text-lg mb-5">
+                    Klik setiap <strong>Blok Misteri (?)</strong> di bawah ini untuk membuka target belajar dan mengumpulkan koin bonus!
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div id="obj-card-1" onclick="revealObjective(1, event)" class="cursor-pointer border-4 border-black rounded-2xl p-4 bg-yellow-300 transition-all shadow-[4px_4px_0_#000]">
+                        <div class="flex items-center gap-4">
+                            <div id="obj-icon-1" class="q-block w-14 h-14 shrink-0 rounded-xl flex items-center justify-center font-pixel text-xl text-amber-950">?</div>
+                            <div>
+                                <div class="font-pixel text-[10px] text-amber-900 mb-1">MISI #1</div>
+                                <h4 id="obj-title-1" class="font-bold text-lg text-slate-900">Klik Blok Misteri untuk membuka!</h4>
+                                <p id="obj-desc-1" class="hidden text-base text-slate-800 mt-1 leading-snug">
+                                    Memahami pengertian notasi <strong>Faktorial (n!)</strong> dan menghitung nilainya sebagai dasar kaidah pencacahan.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="obj-card-2" onclick="revealObjective(2, event)" class="cursor-pointer border-4 border-black rounded-2xl p-4 bg-yellow-300 transition-all shadow-[4px_4px_0_#000]">
+                        <div class="flex items-center gap-4">
+                            <div id="obj-icon-2" class="q-block w-14 h-14 shrink-0 rounded-xl flex items-center justify-center font-pixel text-xl text-amber-950">?</div>
+                            <div>
+                                <div class="font-pixel text-[10px] text-amber-900 mb-1">MISI #2</div>
+                                <h4 id="obj-title-2" class="font-bold text-lg text-slate-900">Klik Blok Misteri untuk membuka!</h4>
+                                <p id="obj-desc-2" class="hidden text-base text-slate-800 mt-1 leading-snug">
+                                    Menentukan banyak susunan objek menggunakan konsep <strong>Permutasi</strong> ketika <em>urutan diperhatikan</em>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="obj-card-3" onclick="revealObjective(3, event)" class="cursor-pointer border-4 border-black rounded-2xl p-4 bg-yellow-300 transition-all shadow-[4px_4px_0_#000]">
+                        <div class="flex items-center gap-4">
+                            <div id="obj-icon-3" class="q-block w-14 h-14 shrink-0 rounded-xl flex items-center justify-center font-pixel text-xl text-amber-950">?</div>
+                            <div>
+                                <div class="font-pixel text-[10px] text-amber-900 mb-1">MISI #3</div>
+                                <h4 id="obj-title-3" class="font-bold text-lg text-slate-900">Klik Blok Misteri untuk membuka!</h4>
+                                <p id="obj-desc-3" class="hidden text-base text-slate-800 mt-1 leading-snug">
+                                    Menentukan banyak pilihan kelompok menggunakan konsep <strong>Kombinasi</strong> ketika <em>urutan tidak diperhatikan</em>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="obj-card-4" onclick="revealObjective(4, event)" class="cursor-pointer border-4 border-black rounded-2xl p-4 bg-yellow-300 transition-all shadow-[4px_4px_0_#000]">
+                        <div class="flex items-center gap-4">
+                            <div id="obj-icon-4" class="q-block w-14 h-14 shrink-0 rounded-xl flex items-center justify-center font-pixel text-xl text-amber-950">?</div>
+                            <div>
+                                <div class="font-pixel text-[10px] text-amber-900 mb-1">MISI #4</div>
+                                <h4 id="obj-title-4" class="font-bold text-lg text-slate-900">Klik Blok Misteri untuk membuka!</h4>
+                                <p id="obj-desc-4" class="hidden text-base text-slate-800 mt-1 leading-snug">
+                                    Membedakan masalah Permutasi dan Kombinasi dalam soal cerita kehidupan sehari-hari secara tepat.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-sky-100 border-3 border-black rounded-xl p-4">
+                    <div class="text-base font-bold text-slate-800">
+                        Status Misi: <span id="obj-progress-text" class="text-blue-700">Blok terbuka: 0 / 4</span>
+                    </div>
+                    <button onclick="completeWorld1AndProceed()" class="btn-mario bg-[#00a800] text-white font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl">
+                        BUKA WORLD 1-2: MATERI →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. WORLD 1-2: MATERI & LAB KALKULATOR INTERAKTIF          -->
+        <!-- ========================================================= -->
+        <section id="screen-materi" class="hidden w-full max-w-5xl">
+            <div class="retro-card p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-4 border-black pb-4 mb-5">
+                    <div>
+                        <span class="font-pixel text-xs text-blue-600">WORLD 1-2 • POWER-UP PENGETAHUAN</span>
+                        <h2 class="font-pixel text-base sm:text-2xl text-slate-900 mt-1">MATERI & LAB RUMUS</h2>
+                    </div>
+                    <button onclick="sfxClick(); goToWorld('hub')" class="btn-mario bg-slate-200 text-black font-pixel text-[10px] sm:text-xs px-3.5 py-2.5 rounded-xl">
+                        ← KEMBALI KE PETA
+                    </button>
+                </div>
+
+                <!-- Tab Navigasi Materi -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+                    <button id="tab-faktorial" onclick="sfxClick(); switchMateriTab('faktorial')" class="btn-mario bg-red-600 text-white font-pixel text-[9px] sm:text-xs py-3 px-2 rounded-xl">
+                        1. FAKTORIAL
+                    </button>
+                    <button id="tab-permutasi" onclick="sfxClick(); switchMateriTab('permutasi')" class="btn-mario bg-slate-200 text-black font-pixel text-[9px] sm:text-xs py-3 px-2 rounded-xl">
+                        2. PERMUTASI
+                    </button>
+                    <button id="tab-kombinasi" onclick="sfxClick(); switchMateriTab('kombinasi')" class="btn-mario bg-slate-200 text-black font-pixel text-[9px] sm:text-xs py-3 px-2 rounded-xl">
+                        3. KOMBINASI
+                    </button>
+                    <button id="tab-sandbox" onclick="sfxPowerUp(); switchMateriTab('sandbox')" class="btn-mario bg-amber-400 text-black font-pixel text-[9px] sm:text-xs py-3 px-2 rounded-xl">
+                        🍄 LAB RUMUS
+                    </button>
+                </div>
+
+                <!-- KONTEN TAB 1: FAKTORIAL -->
+                <div id="content-faktorial" class="materi-pane space-y-4">
+                    <div class="bg-red-50 border-4 border-black rounded-2xl p-5">
+                        <h3 class="font-pixel text-sm sm:text-lg text-red-700 mb-2">APA ITU FAKTORIAL (n!)?</h3>
+                        <p class="text-slate-800 text-lg leading-relaxed mb-3">
+                            <strong>Faktorial</strong> dari bilangan asli <em>n</em> (ditulis <strong>n!</strong>) adalah hasil perkalian semua bilangan asli berurutan dari 1 sampai dengan <em>n</em>.
+                        </p>
+                        <div class="bg-slate-900 text-yellow-300 font-pixel text-xs sm:text-sm p-4 rounded-xl border-2 border-black text-center mb-3">
+                            n! = n × (n - 1) × (n - 2) × ... × 3 × 2 × 1
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-base">
+                            <div class="bg-white border-2 border-black rounded-xl p-3">
+                                <span class="font-bold text-red-600">Aturan Khusus:</span><br>
+                                • <strong>0! = 1</strong> (Kesepakatan matematis)<br>
+                                • <strong>1! = 1</strong>
+                            </div>
+                            <div class="bg-white border-2 border-black rounded-xl p-3">
+                                <span class="font-bold text-emerald-700">Contoh Mario:</span><br>
+                                Menyusun 4 item (Jamur, Bintang, Koin, Bunga) dalam 1 baris:<br>
+                                <strong>4! = 4 × 3 × 2 × 1 = 24 cara</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KONTEN TAB 2: PERMUTASI -->
+                <div id="content-permutasi" class="materi-pane hidden space-y-4">
+                    <div class="bg-sky-50 border-4 border-black rounded-2xl p-5">
+                        <div class="inline-block bg-blue-600 text-white font-pixel text-[9px] sm:text-[10px] px-3 py-1 rounded-full mb-2">
+                            KUNCI: URUTAN DIPERHATIKAN (AB ≠ BA)
+                        </div>
+                        <h3 class="font-pixel text-sm sm:text-lg text-blue-800 mb-2">PERMUTASI P(n, r)</h3>
+                        <p class="text-slate-800 text-lg leading-relaxed mb-3">
+                            <strong>Permutasi</strong> adalah penyusunan <em>r</em> objek yang diambil dari <em>n</em> objek berbeda dengan <strong>memperhatikan urutan</strong> (contoh: Juara 1-2-3, Ketua-Sekretaris, PIN/sandi, posisi duduk).
+                        </p>
+                        <div class="bg-slate-900 text-sky-300 font-pixel text-xs sm:text-sm p-4 rounded-xl border-2 border-black text-center mb-4">
+                            P(n, r) = n! / (n - r)!
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-base">
+                            <div class="bg-white border-2 border-black rounded-xl p-3">
+                                <div class="font-bold text-blue-700 mb-1">1. Permutasi Biasa</div>
+                                <p>Memilih Juara 1 & 2 dari 5 pembalap:<br><strong>P(5,2) = 5! / 3! = 20 cara</strong></p>
+                            </div>
+                            <div class="bg-white border-2 border-black rounded-xl p-3">
+                                <div class="font-bold text-blue-700 mb-1">2. Unsur yang Sama</div>
+                                <p>Susunan huruf kata "MARIO" (5 huruf beda = 5!) vs "TOAD" vs "LUIGI" (2 huruf I):<br><strong>P = 5! / 2! = 60 cara</strong></p>
+                            </div>
+                            <div class="bg-white border-2 border-black rounded-xl p-3">
+                                <div class="font-bold text-blue-700 mb-1">3. Permutasi Siklis</div>
+                                <p>Duduk melingkar 4 karakter:<br><strong>P_siklis = (4 - 1)! = 3! = 6 cara</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KONTEN TAB 3: KOMBINASI -->
+                <div id="content-kombinasi" class="materi-pane hidden space-y-4">
+                    <div class="bg-emerald-50 border-4 border-black rounded-2xl p-5">
+                        <div class="inline-block bg-emerald-600 text-white font-pixel text-[9px] sm:text-[10px] px-3 py-1 rounded-full mb-2">
+                            KUNCI: URUTAN TIDAK DIPERHATIKAN (AB = BA)
+                        </div>
+                        <h3 class="font-pixel text-sm sm:text-lg text-emerald-800 mb-2">KOMBINASI C(n, r)</h3>
+                        <p class="text-slate-800 text-lg leading-relaxed mb-3">
+                            <strong>Kombinasi</strong> adalah pemilihan <em>r</em> objek dari <em>n</em> objek berbeda <strong>tanpa memperhatikan urutan</strong> (contoh: memilih anggota tim tanpa jabatan, mengambil bola sekaligus, berjabat tangan).
+                        </p>
+                        <div class="bg-slate-900 text-emerald-300 font-pixel text-xs sm:text-sm p-4 rounded-xl border-2 border-black text-center mb-4">
+                            C(n, r) = n! / [ r! × (n - r)! ]
+                        </div>
+
+                        <div class="bg-white border-2 border-black rounded-xl p-4 text-base">
+                            <div class="font-bold text-emerald-800 mb-1">Trik Membedakan Permutasi vs Kombinasi:</div>
+                            <ul class="list-disc list-inside space-y-1 text-slate-800">
+                                <li>Jika posisi <strong>A lalu B</strong> dianggap <strong>BERBEDA</strong> dengan <strong>B lalu A</strong> → Gunakan <strong>PERMUTASI</strong>.</li>
+                                <li>Jika memilih <strong>{A, B}</strong> dianggap <strong>SAMA</strong> dengan <strong>{B, A}</strong> → Gunakan <strong>KOMBINASI</strong>.</li>
+                                <li><strong>Contoh:</strong> Memilih 2 anggota tim dari 5 Toad → <strong>C(5,2) = 5! / (2!×3!) = 10 tim</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KONTEN TAB 4: LAB KALKULATOR INTERAKTIF -->
+                <div id="content-sandbox" class="materi-pane hidden">
+                    <div class="bg-amber-50 border-4 border-black rounded-2xl p-5">
+                        <h3 class="font-pixel text-sm sm:text-base text-amber-900 mb-1">🍄 LAB EKSPERIMEN RUMUS</h3>
+                        <p class="text-base text-slate-700 mb-4">Geser nilai <strong>n</strong> (total objek) dan <strong>r</strong> (objek dipilih) untuk melihat perbandingan hasil secara langsung!</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white border-3 border-black rounded-xl p-4 mb-4">
+                            <div>
+                                <div class="flex justify-between font-bold text-lg mb-1">
+                                    <span>Total Objek (n):</span>
+                                    <span id="val-n" class="font-pixel text-red-600">5</span>
+                                </div>
+                                <input type="range" id="slider-n" min="1" max="10" value="5" oninput="updateSandbox()" class="w-full accent-red-600 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-bold text-lg mb-1">
+                                    <span>Objek Dipilih (r):</span>
+                                    <span id="val-r" class="font-pixel text-blue-600">3</span>
+                                </div>
+                                <input type="range" id="slider-r" min="0" max="5" value="3" oninput="updateSandbox()" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-center">
+                            <div class="bg-red-100 border-3 border-black rounded-xl p-3">
+                                <div class="font-pixel text-[10px] text-red-800 mb-1">FAKTORIAL (n!)</div>
+                                <div id="res-fact" class="font-pixel text-lg text-slate-900 my-1">120</div>
+                                <div id="step-fact" class="text-sm text-slate-700 font-bold">5! = 120</div>
+                            </div>
+                            <div class="bg-sky-100 border-3 border-black rounded-xl p-3">
+                                <div class="font-pixel text-[10px] text-blue-800 mb-1">PERMUTASI P(n,r)</div>
+                                <div id="res-perm" class="font-pixel text-lg text-slate-900 my-1">60</div>
+                                <div id="step-perm" class="text-sm text-slate-700 font-bold">P(5,3) = 5! / 2!</div>
+                            </div>
+                            <div class="bg-emerald-100 border-3 border-black rounded-xl p-3">
+                                <div class="font-pixel text-[10px] text-emerald-800 mb-1">KOMBINASI C(n,r)</div>
+                                <div id="res-comb" class="font-pixel text-lg text-slate-900 my-1">10</div>
+                                <div id="step-comb" class="text-sm text-slate-700 font-bold">C(5,3) = 5! / (3!×2!)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 flex justify-end">
+                    <button onclick="completeWorld2AndProceed()" class="btn-mario bg-[#00a800] text-white font-pixel text-[10px] sm:text-xs px-5 py-3.5 rounded-xl">
+                        BUKA WORLD 1-3: LATSOL & TANTANGAN →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. WORLD 1-3: LATSOL & SOAL TANTANGAN (BOSS STAGE)        -->
+        <!-- ========================================================= -->
+        <section id="screen-latsol" class="hidden w-full max-w-4xl">
+            <div id="latsol-card-container" class="retro-card p-5 sm:p-7 transition-colors duration-300">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-4 border-black pb-4 mb-4">
+                    <div>
+                        <span id="world-3-stage-tag" class="font-pixel text-xs text-emerald-700">WORLD 1-3 • BABAK 1: LATIHAN SOAL</span>
+                        <h2 id="world-3-stage-title" class="font-pixel text-base sm:text-xl text-slate-900 mt-1">LATIHAN SOAL PETUALANGAN</h2>
+                    </div>
+                    <button onclick="sfxClick(); goToWorld('hub')" class="btn-mario bg-slate-200 text-black font-pixel text-[10px] sm:text-xs px-3 py-2 rounded-xl">
+                        ← PETA
+                    </button>
+                </div>
+
+                <!-- Banner Peringatan Babak 2: Boss Challenge Stage -->
+                <div id="boss-stage-banner" class="hidden bg-gradient-to-r from-red-700 via-orange-600 to-red-700 text-white border-4 border-black rounded-2xl p-3.5 mb-4 shadow-[4px_4px_0_#000] text-center">
+                    <div class="font-pixel text-xs sm:text-sm text-yellow-300 drop-shadow-[2px_2px_0_#000] mb-1">
+                        🔥 BOSS CHALLENGE STAGE! 🔥
+                    </div>
+                    <p class="text-base sm:text-lg font-bold text-white leading-snug">
+                        Checkpoint terlewati! Hadapi <strong>5 Soal Tantangan HOTS</strong> Kastil Bowser untuk hadiah <strong>+20 Koin & +200 Skor</strong> per soal!
+                    </p>
+                </div>
+
+                <!-- Lintasan Karakter Mario: Start -> Checkpoint Bendera (Soal 5) -> Kastil Boss (Soal 10) -->
+                <div id="quiz-track-box" class="bg-sky-200 border-4 border-black rounded-2xl p-3.5 mb-5 relative overflow-hidden transition-colors duration-300">
+                    <div class="flex flex-wrap justify-between items-center gap-2 text-[10px] sm:text-xs font-pixel text-slate-800 mb-2">
+                        <span id="quiz-progress-label">LATIHAN SOAL (1/5)</span>
+                        <span id="quiz-topic-badge" class="bg-yellow-400 border-2 border-black px-2 py-0.5 rounded-lg text-[9px] sm:text-[10px]">FAKTORIAL</span>
+                    </div>
+
+                    <div id="quiz-track-ground" class="relative h-14 flex items-end justify-between px-2 sm:px-5 border-b-8 border-[#00a800]">
+                        <!-- Pipa Start -->
+                        <div class="w-8 flex flex-col items-center z-10">
+                            <div class="warp-pipe-top w-9 h-3"></div>
+                            <div class="warp-pipe-body w-7 h-4"></div>
+                        </div>
+
+                        <!-- Checkpoint Bendera Tengah (Batas Babak 1 & Babak 2) -->
+                        <div class="flex flex-col items-center z-10" title="Checkpoint: Soal Tantangan">
+                            <span id="checkpoint-flag-icon" class="text-lg">🚩</span>
+                            <div class="w-1 h-5 bg-slate-700"></div>
+                        </div>
+
+                        <!-- Karakter Pemain Bergerak (10 Langkah) -->
+                        <div id="quiz-hero-runner" class="absolute bottom-0 transition-all duration-500 z-20" style="left: 5%;">
+                            <svg width="38" height="38" viewBox="0 0 16 16">
+                                <rect x="4" y="1" width="7" height="2" fill="#e60012"/>
+                                <rect x="3" y="3" width="10" height="2" fill="#e60012"/>
+                                <rect x="3" y="5" width="3" height="3" fill="#4a2511"/>
+                                <rect x="6" y="5" width="6" height="4" fill="#ffcc99"/>
+                                <rect x="10" y="6" width="2" height="1" fill="#000"/>
+                                <rect x="4" y="9" width="8" height="4" fill="#0055d4"/>
+                                <rect x="3" y="13" width="4" height="2" fill="#4a2511"/>
+                                <rect x="9" y="13" width="4" height="2" fill="#4a2511"/>
+                            </svg>
+                        </div>
+
+                        <!-- Kastil Boss Finish -->
+                        <div class="flex flex-col items-center z-10" title="Finish: Kastil Boss">
+                            <span class="text-2xl">🏰</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Area Soal & Pilihan Jawaban (A sampai E) -->
+                <div id="quiz-active-area">
+                    <div id="quiz-question-box" class="bg-amber-50 border-4 border-black rounded-2xl p-4 sm:p-5 mb-4">
+                        <p id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                            Memuat pertanyaan...
+                        </p>
+                    </div>
+
+                    <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+                    <!-- Kotak Umpan Balik & Pembahasan -->
+                    <div id="quiz-feedback-box" class="hidden border-4 border-black rounded-2xl p-4 mb-3">
+                        <div class="flex items-start gap-3">
+                            <span id="quiz-feedback-icon" class="text-3xl">🪙</span>
+                            <div class="flex-grow">
+                                <h4 id="quiz-feedback-title" class="font-pixel text-[10px] sm:text-xs mb-1">JAWABAN BENAR!</h4>
+                                <p id="quiz-feedback-explanation" class="text-base sm:text-lg text-slate-800 leading-snug whitespace-pre-line"></p>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex justify-end">
+                            <button id="btn-next-question" onclick="sfxClick(); nextQuestion();" class="btn-mario bg-blue-600 text-white font-pixel text-[10px] sm:text-xs px-4 py-2.5 rounded-xl">
+                                SOAL BERIKUTNYA →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Layar Selesai Latsol & Tantangan -->
+                <div id="quiz-result-area" class="hidden text-center py-5">
+                    <div class="text-5xl mb-2 animate-bounce">🏆</div>
+                    <h3 class="font-pixel text-lg sm:text-2xl text-emerald-700 mb-2">WORLD 1-3 CLEAR!</h3>
+                    <p class="text-slate-700 text-lg font-semibold mb-4" id="quiz-summary-text">
+                        Kamu berhasil menyelesaikan Latihan Soal dan Soal Tantangan!
+                    </p>
+                    <div class="inline-block bg-yellow-300 border-4 border-black rounded-2xl px-6 py-3.5 mb-5 shadow-[4px_4px_0_#000]">
+                        <div class="font-pixel text-[10px] text-amber-900 mb-1">TOTAL SKOR WORLD 1-3</div>
+                        <div class="font-pixel text-xl sm:text-2xl text-black" id="quiz-final-score">10 / 10 (100%)</div>
+                        <div class="text-base font-bold text-slate-800 mt-1" id="quiz-breakdown-score">Latihan: 5/5 • Tantangan: 5/5</div>
+                        <div class="text-2xl mt-1.5" id="quiz-star-rating">⭐⭐⭐</div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="sfxClick(); resetQuiz();" class="btn-mario bg-amber-400 text-black font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl">
+                            🔄 ULANGI WORLD 1-3
+                        </button>
+                        <button onclick="sfxPowerUp(); unlockWorld(4); goToWorld('refleksi');" class="btn-mario bg-purple-600 text-white font-pixel text-[10px] sm:text-xs px-5 py-3 rounded-xl">
+                            BUKA WORLD 1-4: REFLEKSI →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 5. WORLD 1-4: REFLEKSI & SERTIFIKAT                       -->
+        <!-- ========================================================= -->
+        <section id="screen-refleksi" class="hidden w-full max-w-4xl">
+            <div class="retro-card p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-4 border-black pb-4 mb-5">
+                    <div>
+                        <span class="font-pixel text-xs text-purple-700">WORLD 1-4 • KASTIL AKHIR</span>
+                        <h2 class="font-pixel text-base sm:text-2xl text-slate-900 mt-1">REFLEKSI PEMBELAJARAN</h2>
+                    </div>
+                    <button onclick="sfxClick(); goToWorld('hub')" class="btn-mario bg-slate-200 text-black font-pixel text-[10px] sm:text-xs px-3.5 py-2.5 rounded-xl">
+                        ← KEMBALI KE PETA
+                    </button>
+                </div>
+
+                <!-- Form Refleksi -->
+                <div id="reflection-form-area" class="space-y-5">
+                    <p class="text-slate-700 text-lg leading-snug">
+                        Selamat telah menaklukkan Kerajaan Kombinatorika! Yuk, beri penilaian bintang (1–5) dan tuliskan refleksi belajarmu hari ini.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                        <div class="bg-red-50 border-3 border-black rounded-xl p-3.5 text-center">
+                            <div class="font-arcade-sub font-bold text-sm text-red-800 mb-2">1. Faktorial (n!)</div>
+                            <div class="flex justify-center gap-1 text-2xl cursor-pointer" id="stars-faktorial">
+                                <span onclick="setRating('faktorial', 1)">⭐</span>
+                                <span onclick="setRating('faktorial', 2)">⭐</span>
+                                <span onclick="setRating('faktorial', 3)">⭐</span>
+                                <span onclick="setRating('faktorial', 4)">⭐</span>
+                                <span onclick="setRating('faktorial', 5)">⭐</span>
+                            </div>
+                        </div>
+                        <div class="bg-sky-50 border-3 border-black rounded-xl p-3.5 text-center">
+                            <div class="font-arcade-sub font-bold text-sm text-blue-800 mb-2">2. Permutasi</div>
+                            <div class="flex justify-center gap-1 text-2xl cursor-pointer" id="stars-permutasi">
+                                <span onclick="setRating('permutasi', 1)">⭐</span>
+                                <span onclick="setRating('permutasi', 2)">⭐</span>
+                                <span onclick="setRating('permutasi', 3)">⭐</span>
+                                <span onclick="setRating('permutasi', 4)">⭐</span>
+                                <span onclick="setRating('permutasi', 5)">⭐</span>
+                            </div>
+                        </div>
+                        <div class="bg-emerald-50 border-3 border-black rounded-xl p-3.5 text-center">
+                            <div class="font-arcade-sub font-bold text-sm text-emerald-800 mb-2">3. Kombinasi</div>
+                            <div class="flex justify-center gap-1 text-2xl cursor-pointer" id="stars-kombinasi">
+                                <span onclick="setRating('kombinasi', 1)">⭐</span>
+                                <span onclick="setRating('kombinasi', 2)">⭐</span>
+                                <span onclick="setRating('kombinasi', 3)">⭐</span>
+                                <span onclick="setRating('kombinasi', 4)">⭐</span>
+                                <span onclick="setRating('kombinasi', 5)">⭐</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <div>
+                            <label class="block font-bold text-slate-900 text-lg mb-1">
+                                1. Apa perbedaan paling mendasar antara Permutasi dan Kombinasi?
+                            </label>
+                            <textarea id="ref-q1" rows="2" placeholder="Tulis jawabanmu di sini..." class="w-full p-3 border-3 border-black rounded-xl bg-amber-50 focus:bg-white focus:outline-none text-lg"></textarea>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-900 text-lg mb-1">
+                                2. Bagian mana yang paling kamu sukai dan bagian mana yang ingin kamu pelajari lebih lanjut?
+                            </label>
+                            <textarea id="ref-q2" rows="2" placeholder="Tulis pengalaman belajarmu di sini..." class="w-full p-3 border-3 border-black rounded-xl bg-amber-50 focus:bg-white focus:outline-none text-lg"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="generateCertificate()" class="btn-mario bg-[#00a800] text-white font-pixel text-[10px] sm:text-xs px-5 py-3.5 rounded-xl w-full sm:w-auto">
+                            🏅 SIMPAN & TAMPILKAN SERTIFIKAT
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sertifikat Hasil Petualangan -->
+                <div id="certificate-printable" class="hidden border-8 border-double border-black bg-gradient-to-b from-yellow-100 via-amber-50 to-yellow-100 p-5 sm:p-7 rounded-2xl text-center relative">
+                    <div class="font-pixel text-[10px] sm:text-xs text-red-600 mb-2">★ SUPER MATH BROS ACADEMY ★</div>
+                    <h3 class="font-pixel text-base sm:text-2xl text-slate-900 mb-3">SERTIFIKAT PENAKLUK KASTIL</h3>
+                    <p class="text-base text-slate-700">Diberikan dengan bangga kepada:</p>
+                    <div class="font-pixel text-base sm:text-2xl text-blue-700 my-2.5 underline decoration-wavy" id="cert-name">MARIO MATH</div>
+                    <p class="text-base text-slate-800 max-w-xl mx-auto mb-4 leading-snug">
+                        Telah menyelesaikan petualangan belajar <strong>Faktorial, Permutasi, dan Kombinasi</strong> dengan total <strong id="cert-coins">0</strong> koin dan skor akhir <strong id="cert-score">0</strong>.
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-2 max-w-md mx-auto bg-white/80 border-2 border-black rounded-xl p-2.5 mb-4 text-sm">
+                        <div>
+                            <div class="font-bold">Faktorial</div>
+                            <div id="cert-rate-f">⭐⭐⭐⭐⭐</div>
+                        </div>
+                        <div>
+                            <div class="font-bold">Permutasi</div>
+                            <div id="cert-rate-p">⭐⭐⭐⭐⭐</div>
+                        </div>
+                        <div>
+                            <div class="font-bold">Kombinasi</div>
+                            <div id="cert-rate-c">⭐⭐⭐⭐⭐</div>
+                        </div>
+                    </div>
+
+                    <div class="text-left bg-white border-2 border-black rounded-xl p-3.5 text-base space-y-1.5 mb-5">
+                        <div><strong>Catatan Konsep:</strong> <span id="cert-ans-1" class="text-slate-700">-</span></div>
+                        <div><strong>Refleksi Belajar:</strong> <span id="cert-ans-2" class="text-slate-700">-</span></div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="sfxClick(); window.print();" class="btn-mario bg-blue-600 text-white font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl">
+                            🖨️ CETAK / PDF
+                        </button>
+                        <button onclick="sfxClick(); document.getElementById('certificate-printable').classList.add('hidden'); document.getElementById('reflection-form-area').classList.remove('hidden');" class="btn-mario bg-amber-400 text-black font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-xl">
+                            ✏️ EDIT REFLEKSI
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TANAH & RUMPUT SUPER MARIO DI BAGIAN BAWAH LAYAR -->
+    <footer class="mario-ground h-12 sm:h-14 w-full relative z-20 flex items-center justify-center px-2">
+        <span class="bg-black/80 text-white font-pixel text-[8px] sm:text-[10px] px-3 py-1 rounded-full text-center">
+            SUPER MATH BROS • KOMBINATORIKA
+        </span>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- SCRIPT LOGIKA GAME & WEB AUDIO API SYNTHESIZER            -->
+    <!-- ========================================================= -->
+    <script>
+        /* -----------------------------------------------------------
+           1. WEB AUDIO API: MUSIK LATAR (BGM) & EFEK SUARA (SFX)
+           ----------------------------------------------------------- */
+        let audioCtx = null;
+        let isBgmOn = true;
+        let isSfxOn = true;
+        let bgmInterval = null;
+        let noteStep = 0;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration, type = 'square', volume = 0.08, delay = 0) {
+            if (!audioCtx || !freq) return;
+            const now = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        function sfxClick() {
+            if (!isSfxOn) return;
+            initAudio();
+            playTone(520, 0.06, 'square', 0.07, 0);
+            playTone(780, 0.08, 'square', 0.06, 0.04);
+        }
+
+        function sfxCoin() {
+            if (!isSfxOn) return;
+            initAudio();
+            playTone(987.77, 0.09, 'square', 0.09, 0);
+            playTone(1318.51, 0.32, 'square', 0.09, 0.08);
+        }
+
+        function sfxJump() {
+            if (!isSfxOn) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.18);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+        }
+
+        function sfxPowerUp() {
+            if (!isSfxOn) return;
+            initAudio();
+            const notes = [330, 392, 659, 523, 587, 784];
+            notes.forEach((n, idx) => {
+                playTone(n, 0.09, 'triangle', 0.1, idx * 0.07);
+            });
+        }
+
+        function sfxError() {
+            if (!isSfxOn) return;
+            initAudio();
+            playTone(180, 0.14, 'sawtooth', 0.09, 0);
+            playTone(130, 0.22, 'sawtooth', 0.09, 0.12);
+        }
+
+        const melodyNotes = [
+            659, 659, 0, 659, 0, 523, 659, 0,
+            784, 0, 0, 0, 392, 0, 0, 0,
+            523, 0, 0, 392, 0, 0, 330, 0,
+            0, 440, 0, 494, 0, 466, 440, 0,
+            392, 659, 784, 880, 0, 698, 784, 0,
+            659, 0, 523, 587, 494, 0, 0, 0
+        ];
+
+        function startBGM() {
+            initAudio();
+            if (bgmInterval) clearInterval(bgmInterval);
+            bgmInterval = setInterval(() => {
+                if (!isBgmOn) return;
+                const freq = melodyNotes[noteStep % melodyNotes.length];
+                if (freq > 0) {
+                    playTone(freq, 0.13, 'triangle', 0.045, 0);
+                }
+                noteStep++;
+            }, 175);
+        }
+
+        function toggleBGM() {
+            initAudio();
+            isBgmOn = !isBgmOn;
+            document.getElementById('bgm-icon').textContent = isBgmOn ? '🎵' : '🔇';
+            const btn = document.getElementById('btn-toggle-bgm');
+            btn.classList.toggle('bg-emerald-500', isBgmOn);
+            btn.classList.toggle('bg-slate-600', !isBgmOn);
+            if (isBgmOn && !bgmInterval) startBGM();
+        }
+
+        function toggleSFX() {
+            isSfxOn = !isSfxOn;
+            document.getElementById('sfx-icon').textContent = isSfxOn ? '🔊' : '🔕';
+            const btn = document.getElementById('btn-toggle-sfx');
+            btn.classList.toggle('bg-amber-400', isSfxOn);
+            btn.classList.toggle('bg-slate-600', !isSfxOn);
+            if (isSfxOn) sfxClick();
+        }
+
+        /* -----------------------------------------------------------
+           2. STATE GAME, PENGUNCIAN WORLD & NAVIGASI DUNIA
+           ----------------------------------------------------------- */
+        const gameState = {
+            playerName: 'MARIO MATH',
+            coins: 0,
+            score: 0,
+            hearts: 3,
+            unlockedWorlds: { 1: true, 2: false, 3: false, 4: false },
+            completedWorlds: { 1: false, 2: false, 3: false, 4: false },
+            revealedObjectives: { 1: false, 2: false, 3: false, 4: false },
+            ratings: { faktorial: 5, permutasi: 5, kombinasi: 5 }
+        };
+
+        function triggerCoinPop(e) {
+            const fxLayer = document.getElementById('fx-layer');
+            const coin = document.createElement('div');
+            coin.textContent = '🪙';
+            coin.className = 'fixed text-3xl coin-pop-anim';
+            const x = e && e.clientX ? e.clientX - 15 : window.innerWidth / 2;
+            const y = e && e.clientY ? e.clientY - 20 : window.innerHeight / 2;
+            coin.style.left = `${x}px`;
+            coin.style.top = `${y}px`;
+            fxLayer.appendChild(coin);
+            setTimeout(() => coin.remove(), 750);
+        }
+
+        function addCoinsAndScore(coinAmount, scoreAmount) {
+            gameState.coins += coinAmount;
+            gameState.score += scoreAmount;
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-player-name').textContent = gameState.playerName;
+            document.getElementById('hud-coins').textContent = String(gameState.coins).padStart(3, '0');
+            document.getElementById('hud-score').textContent = String(gameState.score).padStart(4, '0');
+            
+            const heartsEl = document.getElementById('hud-hearts');
+            heartsEl.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                heartsEl.innerHTML += i < gameState.hearts ? '<span>❤️</span>' : '<span class="opacity-30">🖤</span>';
+            }
+        }
+
+        function startGame() {
+            const inputVal = document.getElementById('player-name-input').value.trim();
+            if (inputVal) {
+                gameState.playerName = inputVal.toUpperCase();
+            }
+            initAudio();
+            sfxPowerUp();
+            startBGM();
+            const mapBtn = document.getElementById('btn-hud-map');
+            mapBtn.classList.remove('hidden');
+            mapBtn.classList.add('flex');
+            updateHUD();
+            goToWorld('hub');
+        }
+
+        function goToWorld(worldName) {
+            const screens = ['start', 'hub', 'tujuan', 'materi', 'latsol', 'refleksi'];
+            screens.forEach(s => {
+                document.getElementById(`screen-${s}`).classList.add('hidden');
+            });
+            document.getElementById(`screen-${worldName}`).classList.remove('hidden');
+
+            const labels = {
+                hub: 'PETA KERAJAAN',
+                tujuan: 'WORLD 1-1: TUJUAN BELAJAR',
+                materi: 'WORLD 1-2: MATERI & LAB',
+                latsol: 'WORLD 1-3: LATSOL KASTIL',
+                refleksi: 'WORLD 1-4: KASTIL REFLEKSI'
+            };
+            if (labels[worldName]) {
+                document.getElementById('hud-world-label').textContent = labels[worldName];
+            }
+
+            if (worldName === 'latsol' && currentQuizIndex === 0 && !quizAnswered) {
+                renderQuestion();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function markWorldComplete(worldNum) {
+            gameState.completedWorlds[worldNum] = true;
+            const badge = document.getElementById(`badge-world-${worldNum}`);
+            if (badge) badge.classList.remove('hidden');
+        }
+
+        function showRetroToast(msg) {
+            const toast = document.getElementById('unlock-toast');
+            const text = document.getElementById('unlock-toast-text');
+            text.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        function attemptEnterWorld(worldNum, worldSlug) {
+            if (!gameState.unlockedWorlds[worldNum]) {
+                sfxError();
+                const card = document.getElementById(`card-world-${worldNum}`);
+                if (card) {
+                    card.classList.remove('shake-anim');
+                    void card.offsetWidth;
+                    card.classList.add('shake-anim');
+                }
+                showRetroToast(`🔒 TERKUNCI! SELESAIKAN WORLD 1-${worldNum - 1} DULU!`);
+                return;
+            }
+            sfxClick();
+            goToWorld(worldSlug);
+        }
+
+        function unlockWorld(worldNum) {
+            if (gameState.unlockedWorlds[worldNum]) return;
+            gameState.unlockedWorlds[worldNum] = true;
+
+            const card = document.getElementById(`card-world-${worldNum}`);
+            const overlay = document.getElementById(`lock-overlay-${worldNum}`);
+            const lockIcon = document.getElementById(`lock-icon-${worldNum}`);
+            const btn = document.getElementById(`btn-world-${worldNum}`);
+
+            if (card) {
+                card.classList.remove('world-locked');
+                card.classList.add('hover:-translate-y-1');
+            }
+
+            if (lockIcon) {
+                lockIcon.textContent = '🔓';
+                lockIcon.classList.add('unlock-anim');
+            }
+
+            if (overlay) {
+                setTimeout(() => {
+                    overlay.remove();
+                }, 480);
+            }
+
+            const btnStyles = {
+                2: { cls: 'btn-mario w-full bg-sky-500 text-white font-pixel text-[10px] sm:text-xs py-3 rounded-xl', label: 'MASUK 1-2' },
+                3: { cls: 'btn-mario w-full bg-[#00a800] text-white font-pixel text-[10px] sm:text-xs py-3 rounded-xl', label: 'MASUK 1-3' },
+                4: { cls: 'btn-mario w-full bg-purple-600 text-white font-pixel text-[10px] sm:text-xs py-3 rounded-xl', label: 'MASUK 1-4' }
+            };
+
+            if (btn && btnStyles[worldNum]) {
+                btn.className = btnStyles[worldNum].cls;
+                btn.textContent = btnStyles[worldNum].label;
+            }
+
+            showRetroToast(`🔓 WORLD 1-${worldNum} TERBUKA!`);
+        }
+
+        function completeWorld1AndProceed() {
+            sfxPowerUp();
+            markWorldComplete(1);
+            unlockWorld(2);
+            goToWorld('materi');
+        }
+
+        function completeWorld2AndProceed() {
+            sfxPowerUp();
+            markWorldComplete(2);
+            unlockWorld(3);
+            goToWorld('latsol');
+        }
+
+        /* -----------------------------------------------------------
+           3. LOGIKA WORLD 1-1: TUJUAN PEMBELAJARAN
+           ----------------------------------------------------------- */
+        const objectiveTitles = {
+            1: 'Memahami Konsep Faktorial (n!)',
+            2: 'Menguasai Konsep Permutasi (Urutan Penting)',
+            3: 'Menguasai Konsep Kombinasi (Urutan Bebas)',
+            4: 'Memecahkan Masalah Kontekstual'
+        };
+
+        function revealObjective(num, event) {
+            if (!gameState.revealedObjectives[num]) {
+                gameState.revealedObjectives[num] = true;
+                sfxCoin();
+                triggerCoinPop(event);
+                addCoinsAndScore(5, 50);
+
+                const card = document.getElementById(`obj-card-${num}`);
+                card.classList.remove('bg-yellow-300');
+                card.classList.add('bg-white');
+
+                const icon = document.getElementById(`obj-icon-${num}`);
+                icon.textContent = '✓';
+                icon.classList.remove('q-block');
+                icon.classList.add('bg-emerald-500', 'text-white', 'border-4', 'border-black');
+
+                document.getElementById(`obj-title-${num}`).textContent = objectiveTitles[num];
+                document.getElementById(`obj-desc-${num}`).classList.remove('hidden');
+
+                const count = Object.values(gameState.revealedObjectives).filter(Boolean).length;
+                document.getElementById('obj-progress-text').textContent = `Blok terbuka: ${count} / 4`;
+                if (count === 4) {
+                    markWorldComplete(1);
+                    unlockWorld(2);
+                }
+            } else {
+                sfxClick();
+            }
+        }
+
+        /* -----------------------------------------------------------
+           4. LOGIKA WORLD 1-2: MATERI & LAB KALKULATOR
+           ----------------------------------------------------------- */
+        function switchMateriTab(tabName) {
+            document.querySelectorAll('.materi-pane').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+
+            const tabs = ['faktorial', 'permutasi', 'kombinasi', 'sandbox'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    btn.className = 'btn-mario bg-red-600 text-white font-pixel text-[9px] sm:text-xs py-3 px-2 rounded-xl';
+                } else {
+                    btn.className = 'btn-mario bg-slate-200 text-black font-pixel text-[9px] sm:text-xs py-3 px-2 rounded-xl';
+                }
+            });
+            if (tabName === 'sandbox') updateSandbox();
+        }
+
+        function factorial(num) {
+            if (num <= 1) return 1;
+            let res = 1;
+            for (let i = 2; i <= num; i++) res *= i;
+            return res;
+        }
+
+        function updateSandbox() {
+            const sliderN = document.getElementById('slider-n');
+            const sliderR = document.getElementById('slider-r');
+            const n = parseInt(sliderN.value, 10);
+            sliderR.max = n;
+            if (parseInt(sliderR.value, 10) > n) {
+                sliderR.value = n;
+            }
+            const r = parseInt(sliderR.value, 10);
+
+            document.getElementById('val-n').textContent = n;
+            document.getElementById('val-r').textContent = r;
+
+            const factN = factorial(n);
+            const permNR = factorial(n) / factorial(n - r);
+            const combNR = permNR / factorial(r);
+
+            document.getElementById('res-fact').textContent = factN.toLocaleString('id-ID');
+            document.getElementById('res-perm').textContent = permNR.toLocaleString('id-ID');
+            document.getElementById('res-comb').textContent = combNR.toLocaleString('id-ID');
+
+            document.getElementById('step-fact').textContent = `${n}! = ${factN.toLocaleString('id-ID')}`;
+            document.getElementById('step-perm').textContent = `P(${n},${r}) = ${n}! / ${n - r}!`;
+            document.getElementById('step-comb').textContent = `C(${n},${r}) = ${n}! / (${r}!×${n - r}!)`;
+        }
+
+        /* -----------------------------------------------------------
+           5. LOGIKA WORLD 1-3: 5 LATIHAN SOAL + 5 SOAL TANTANGAN (OPSI A-E)
+           ----------------------------------------------------------- */
+        const quizQuestions = [
+            // === BABAK 1: 5 LATIHAN SOAL (DASAR - MENENGAH) ===
+            {
+                stage: 'LATIHAN',
+                stageNum: 1,
+                stageTotal: 5,
+                topic: 'FAKTORIAL',
+                q: 'Mario menemukan 4 Blok Misteri dengan warna berbeda (Merah, Biru, Hijau, Kuning). Berapa banyak cara menyusun keempat blok tersebut secara berjajar?',
+                options: ['12 cara', '16 cara', '24 cara', '32 cara', '48 cara'],
+                correct: 2,
+                explanation: 'Langkah 1: Identifikasi jumlah objek berbeda yang disusun berjajar, yaitu n = 4.\nLangkah 2: Gunakan rumus Faktorial n! = 4! = 4 × 3 × 2 × 1 = 24 cara (Opsi C).'
+            },
+            {
+                stage: 'LATIHAN',
+                stageNum: 2,
+                stageTotal: 5,
+                topic: 'PERMUTASI BIASA',
+                q: 'Dalam turnamen Mario Kart yang diikuti 6 pembalap, akan diambil Juara 1, Juara 2, dan Juara 3. Banyaknya susunan juara yang mungkin adalah...',
+                options: ['20 susunan', '60 susunan', '90 susunan', '120 susunan', '216 susunan'],
+                correct: 3,
+                explanation: 'Langkah 1: Posisi Juara 1, 2, dan 3 memperhatikan urutan (AB ≠ BA), sehingga gunakan Permutasi P(6,3).\nLangkah 2: P(6,3) = 6! / (6 - 3)! = 6! / 3! = 6 × 5 × 4 = 120 susunan (Opsi D).'
+            },
+            {
+                stage: 'LATIHAN',
+                stageNum: 3,
+                stageTotal: 5,
+                topic: 'PERMUTASI UNSUR SAMA',
+                q: 'Berapa banyak susunan huruf berbeda yang dapat dibentuk dari semua huruf pada kata "KOOPA"?',
+                options: ['24 susunan', '30 susunan', '60 susunan', '90 susunan', '120 susunan'],
+                correct: 2,
+                explanation: 'Langkah 1: Hitung total huruf pada kata "KOOPA", yaitu n = 5 huruf, dengan huruf O muncul 2 kali (k = 2).\nLangkah 2: Gunakan Permutasi Unsur Sama: P = 5! / 2! = (5 × 4 × 3 × 2!) / 2! = 60 susunan (Opsi C).'
+            },
+            {
+                stage: 'LATIHAN',
+                stageNum: 4,
+                stageTotal: 5,
+                topic: 'PERMUTASI SIKLIS',
+                q: 'Mario, Luigi, Peach, Toad, dan Yoshi duduk mengelilingi sebuah meja bundar di Kastil Jamur. Berapa banyak formasi duduk melingkar yang berbeda?',
+                options: ['12 formasi', '24 formasi', '48 formasi', '60 formasi', '120 formasi'],
+                correct: 1,
+                explanation: 'Langkah 1: Karena duduk melingkar (n = 5 karakter), gunakan rumus Permutasi Siklis: (n - 1)!.\nLangkah 2: (5 - 1)! = 4! = 4 × 3 × 2 × 1 = 24 formasi (Opsi B).'
+            },
+            {
+                stage: 'LATIHAN',
+                stageNum: 5,
+                stageTotal: 5,
+                topic: 'KOMBINASI DASAR',
+                q: 'Putri Peach ingin memilih 3 pengawal dari 7 Toad yang siap bertugas (tanpa perbedaan jabatan). Banyak cara memilih tim pengawal tersebut adalah...',
+                options: ['21 cara', '35 cara', '42 cara', '210 cara', '343 cara'],
+                correct: 1,
+                explanation: 'Langkah 1: Memilih anggota tim tanpa jabatan tidak memperhatikan urutan (AB = BA), sehingga gunakan Kombinasi C(7,3).\nLangkah 2: C(7,3) = 7! / (3! × 4!) = (7 × 6 × 5) / (3 × 2 × 1) = 35 cara (Opsi B).'
+            },
+
+            // === BABAK 2: 5 SOAL TANTANGAN / BOSS STAGE (HOTS & GABUNGAN) ===
+            {
+                stage: 'TANTANGAN',
+                stageNum: 1,
+                stageTotal: 5,
+                topic: 'BOSS 1 • PERSAMAAN FAKTORIAL',
+                q: 'Kunci gerbang pertama Kastil Bowser meminta nilai bilangan asli n yang memenuhi persamaan faktorial: (n + 1)! / (n - 1)! = 56. Nilai n yang benar adalah...',
+                options: ['n = 5', 'n = 6', 'n = 7', 'n = 8', 'n = 9'],
+                correct: 2,
+                explanation: 'Langkah 1: Jabarkan (n + 1)! menjadi (n + 1) × n × (n - 1)!.\nLangkah 2: Sederhanakan (n - 1)! sehingga diperoleh (n + 1) × n = 56.\nLangkah 3: Karena 8 × 7 = 56, maka n + 1 = 8 dan n = 7 (Opsi C).'
+            },
+            {
+                stage: 'TANTANGAN',
+                stageNum: 2,
+                stageTotal: 5,
+                topic: 'BOSS 2 • PERMUTASI BERSYARAT',
+                q: 'Mario, Luigi, Peach, Toad, dan Yoshi akan berfoto berjajar 5 orang. Jika Mario dan Luigi HARUS selalu berdiri berdampingan, banyak formasi foto yang mungkin adalah...',
+                options: ['24 formasi', '36 formasi', '48 formasi', '72 formasi', '120 formasi'],
+                correct: 2,
+                explanation: 'Langkah 1: Ikat Mario & Luigi sebagai 1 paket kesatuan, sehingga total ada 4 elemen yang disusun (4! = 24 cara).\nLangkah 2: Di dalam paket tersebut, Mario & Luigi bisa bertukar posisi sebanyak 2! = 2 cara.\nLangkah 3: Total formasi = 4! × 2! = 24 × 2 = 48 formasi (Opsi C).'
+            },
+            {
+                stage: 'TANTANGAN',
+                stageNum: 3,
+                stageTotal: 5,
+                topic: 'BOSS 3 • KOMBINASI DUA KELOMPOK',
+                q: 'Dari 5 Ksatria Jamur dan 4 Penyihir Bintang akan dibentuk tim ekspedisi beranggotakan 4 orang yang terdiri atas tepat 2 Ksatria dan 2 Penyihir. Banyak cara membentuk tim tersebut adalah...',
+                options: ['16 cara', '30 cara', '45 cara', '60 cara', '120 cara'],
+                correct: 3,
+                explanation: 'Langkah 1: Pilih 2 Ksatria dari 5 orang: C(5,2) = 5! / (2! × 3!) = 10 cara.\nLangkah 2: Pilih 2 Penyihir dari 4 orang: C(4,2) = 4! / (2! × 2!) = 6 cara.\nLangkah 3: Kalikan kedua kejadian saling bebas: 10 × 6 = 60 cara (Opsi D).'
+            },
+            {
+                stage: 'TANTANGAN',
+                stageNum: 4,
+                stageTotal: 5,
+                topic: 'BOSS 4 • KOMBINASI + PERMUTASI',
+                q: 'Tersedia 6 item Power-Up berbeda di kotak penyimpanan. Mario akan memilih 3 item untuk dibawa, lalu menyusunnya ke dalam 3 slot tombol cepat (Slot 1, Slot 2, Slot 3). Banyak cara pengisian slot adalah...',
+                options: ['20 cara', '60 cara', '90 cara', '120 cara', '216 cara'],
+                correct: 3,
+                explanation: 'Langkah 1: Pilih 3 dari 6 item dengan Kombinasi: C(6,3) = 20 cara, lalu susun ke 3 slot berbeda dengan 3! = 6 cara (20 × 6 = 120 cara).\nLangkah 2: Atau langsung gunakan Permutasi P(6,3) = 6 × 5 × 4 = 120 cara (Opsi D).'
+            },
+            {
+                stage: 'TANTANGAN',
+                stageNum: 5,
+                stageTotal: 5,
+                topic: 'BOSS AKHIR • KOMBINASI BERSYARAT',
+                q: 'Bowser menyiapkan 6 bola api merah dan 3 bola es biru. Untuk mengalahkannya, Mario harus mengambil 3 bola sekaligus dengan syarat MINIMAL terambil 2 bola api merah. Banyak cara pengambilan adalah...',
+                options: ['15 cara', '45 cara', '60 cara', '65 cara', '84 cara'],
+                correct: 3,
+                explanation: 'Langkah 1: Kasus 1 (2 merah & 1 biru) = C(6,2) × C(3,1) = 15 × 3 = 45 cara.\nLangkah 2: Kasus 2 (3 merah & 0 biru) = C(6,3) × C(3,0) = 20 × 1 = 20 cara.\nLangkah 3: Jumlahkan kedua kasus: 45 + 20 = 65 cara (Opsi D).'
+            }
+        ];
+
+        let currentQuizIndex = 0;
+        let practiceCorrectCount = 0;
+        let challengeCorrectCount = 0;
+        let quizAnswered = false;
+
+        function renderQuestion() {
+            quizAnswered = false;
+            const qData = quizQuestions[currentQuizIndex];
+            const isChallenge = qData.stage === 'TANTANGAN';
+
+            // Sesuaikan tampilan tema Babak 1 (Latihan) vs Babak 2 (Boss Challenge)
+            const cardContainer = document.getElementById('latsol-card-container');
+            const stageTag = document.getElementById('world-3-stage-tag');
+            const stageTitle = document.getElementById('world-3-stage-title');
+            const bossBanner = document.getElementById('boss-stage-banner');
+            const trackBox = document.getElementById('quiz-track-box');
+            const questionBox = document.getElementById('quiz-question-box');
+            const topicBadge = document.getElementById('quiz-topic-badge');
+
+            if (isChallenge) {
+                cardContainer.classList.remove('bg-[#fffdf7]');
+                cardContainer.classList.add('bg-orange-50');
+                stageTag.textContent = 'WORLD 1-3 • BABAK 2: BOSS CHALLENGE STAGE';
+                stageTag.className = 'font-pixel text-xs text-red-700';
+                stageTitle.textContent = 'SOAL TANTANGAN KASTIL BOWSER';
+                bossBanner.classList.remove('hidden');
+                trackBox.classList.remove('bg-sky-200');
+                trackBox.classList.add('bg-red-200');
+                questionBox.classList.remove('bg-amber-50');
+                questionBox.classList.add('bg-red-50');
+                topicBadge.className = 'bg-red-600 text-white border-2 border-black px-2 py-0.5 rounded-lg text-[9px] sm:text-[10px]';
+                document.getElementById('checkpoint-flag-icon').textContent = '⭐';
+            } else {
+                cardContainer.classList.add('bg-[#fffdf7]');
+                cardContainer.classList.remove('bg-orange-50');
+                stageTag.textContent = 'WORLD 1-3 • BABAK 1: LATIHAN SOAL';
+                stageTag.className = 'font-pixel text-xs text-emerald-700';
+                stageTitle.textContent = 'LATIHAN SOAL PETUALANGAN';
+                bossBanner.classList.add('hidden');
+                trackBox.classList.add('bg-sky-200');
+                trackBox.classList.remove('bg-red-200');
+                questionBox.classList.add('bg-amber-50');
+                questionBox.classList.remove('bg-red-50');
+                topicBadge.className = 'bg-yellow-400 text-black border-2 border-black px-2 py-0.5 rounded-lg text-[9px] sm:text-[10px]';
+                document.getElementById('checkpoint-flag-icon').textContent = '🚩';
+            }
+
+            // Label indikator: LATIHAN SOAL (1/5) atau SOAL TANTANGAN (1/5)
+            const stageLabelPrefix = isChallenge ? 'SOAL TANTANGAN' : 'LATIHAN SOAL';
+            document.getElementById('quiz-progress-label').textContent = `${stageLabelPrefix} (${qData.stageNum}/${qData.stageTotal})`;
+            document.getElementById('quiz-topic-badge').textContent = qData.topic;
+            document.getElementById('quiz-question-text').textContent = qData.q;
+
+            // Posisi karakter Mario melangkah 10 tahap (5% -> 46% di checkpoint -> 85% di kastil)
+            const progressPercent = 5 + Math.round((currentQuizIndex / quizQuestions.length) * 80);
+            document.getElementById('quiz-hero-runner').style.left = `${progressPercent}%`;
+
+            // Render 5 Pilihan Jawaban (A, B, C, D, E)
+            const optionsGrid = document.getElementById('quiz-options-grid');
+            optionsGrid.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                // Jika opsi ke-5 (E), biarkan melebar rapi di tengah/penuh pada layar sm+ agar seimbang
+                const spanFullClass = idx === 4 ? 'sm:col-span-2 sm:max-w-md sm:mx-auto sm:w-full' : '';
+                btn.className = `btn-mario bg-white hover:bg-yellow-100 text-left p-3.5 rounded-xl font-bold text-slate-900 flex items-center gap-3 cursor-pointer text-lg ${spanFullClass}`;
+                btn.innerHTML = `
+                    <span class="w-8 h-8 shrink-0 rounded-lg ${isChallenge ? 'bg-red-500 text-white' : 'bg-amber-400 text-black'} border-2 border-black flex items-center justify-center font-pixel text-xs">${letters[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = (e) => handleAnswer(idx, btn, e);
+                optionsGrid.appendChild(btn);
+            });
+
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+        }
+
+        function handleAnswer(selectedIndex, clickedBtn, event) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const qData = quizQuestions[currentQuizIndex];
+            const isChallenge = qData.stage === 'TANTANGAN';
+            const allButtons = document.getElementById('quiz-options-grid').querySelectorAll('button');
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            const runner = document.getElementById('quiz-hero-runner');
+
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === qData.correct) {
+                    btn.classList.remove('bg-white');
+                    btn.classList.add('bg-emerald-400', 'text-black');
+                }
+            });
+
+            if (selectedIndex === qData.correct) {
+                if (isChallenge) {
+                    challengeCorrectCount++;
+                    addCoinsAndScore(20, 200);
+                } else {
+                    practiceCorrectCount++;
+                    addCoinsAndScore(10, 100);
+                }
+                sfxCoin();
+                triggerCoinPop(event);
+                runner.classList.add('hero-jumping');
+                setTimeout(() => runner.classList.remove('hero-jumping'), 450);
+
+                feedbackBox.className = 'border-4 border-black rounded-2xl p-4 mb-3 bg-emerald-100';
+                document.getElementById('quiz-feedback-icon').textContent = isChallenge ? '🌟' : '🪙';
+                document.getElementById('quiz-feedback-title').textContent = isChallenge
+                    ? 'BOSS TERTAKLUKKAN! +20 KOIN (+200 SKOR)'
+                    : 'MANTAP! +10 KOIN (+100 SKOR)';
+                document.getElementById('quiz-feedback-title').className = 'font-pixel text-[10px] sm:text-xs mb-1 text-emerald-800';
+            } else {
+                sfxError();
+                clickedBtn.classList.remove('bg-white');
+                clickedBtn.classList.add('bg-red-400', 'shake-anim');
+                if (gameState.hearts > 1) {
+                    gameState.hearts--;
+                    updateHUD();
+                }
+
+                feedbackBox.className = 'border-4 border-black rounded-2xl p-4 mb-3 bg-red-100';
+                document.getElementById('quiz-feedback-icon').textContent = '💥';
+                document.getElementById('quiz-feedback-title').textContent = 'UPS, KURANG TEPAT! PELAJARI PEMBAHASANNYA:';
+                document.getElementById('quiz-feedback-title').className = 'font-pixel text-[10px] sm:text-xs mb-1 text-red-800';
+            }
+
+            document.getElementById('quiz-feedback-explanation').textContent = qData.explanation;
+            const nextBtn = document.getElementById('btn-next-question');
+            if (currentQuizIndex === 4) {
+                nextBtn.textContent = 'MASUK SOAL TANTANGAN 🔥 →';
+                nextBtn.className = 'btn-mario bg-red-600 text-white font-pixel text-[10px] sm:text-xs px-4 py-2.5 rounded-xl';
+            } else if (currentQuizIndex === quizQuestions.length - 1) {
+                nextBtn.textContent = 'TAKLUKKAN KASTIL BOSS 🏰';
+                nextBtn.className = 'btn-mario bg-purple-600 text-white font-pixel text-[10px] sm:text-xs px-4 py-2.5 rounded-xl';
+            } else {
+                nextBtn.textContent = 'SOAL BERIKUTNYA →';
+                nextBtn.className = 'btn-mario bg-blue-600 text-white font-pixel text-[10px] sm:text-xs px-4 py-2.5 rounded-xl';
+            }
+            feedbackBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQuizIndex < quizQuestions.length - 1) {
+                currentQuizIndex++;
+                if (currentQuizIndex === 5) {
+                    sfxPowerUp();
+                    showRetroToast('🔥 MEMASUKI BABAK 2: SOAL TANTANGAN!');
+                }
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            sfxPowerUp();
+            markWorldComplete(3);
+            unlockWorld(4);
+            document.getElementById('quiz-hero-runner').style.left = '88%';
+            document.getElementById('quiz-active-area').classList.add('hidden');
+            document.getElementById('boss-stage-banner').classList.add('hidden');
+            document.getElementById('quiz-result-area').classList.remove('hidden');
+
+            const total = quizQuestions.length;
+            const totalCorrect = practiceCorrectCount + challengeCorrectCount;
+            const pct = Math.round((totalCorrect / total) * 100);
+            document.getElementById('quiz-final-score').textContent = `${totalCorrect} / ${total} (${pct}%)`;
+            document.getElementById('quiz-breakdown-score').textContent = `Latihan: ${practiceCorrectCount}/5 • Tantangan: ${challengeCorrectCount}/5`;
+            document.getElementById('quiz-summary-text').textContent = `Luar biasa, ${gameState.playerName}! Kamu menuntaskan 5 Latihan Soal & 5 Soal Tantangan Kastil Bowser.`;
+
+            let stars = '⭐';
+            if (pct >= 80) stars = '⭐⭐⭐';
+            else if (pct >= 50) stars = '⭐⭐';
+            document.getElementById('quiz-star-rating').textContent = stars;
+        }
+
+        function resetQuiz() {
+            currentQuizIndex = 0;
+            practiceCorrectCount = 0;
+            challengeCorrectCount = 0;
+            quizAnswered = false;
+            gameState.hearts = 3;
+            updateHUD();
+            document.getElementById('quiz-active-area').classList.remove('hidden');
+            document.getElementById('quiz-result-area').classList.add('hidden');
+            renderQuestion();
+        }
+
+        /* -----------------------------------------------------------
+           6. LOGIKA WORLD 1-4: REFLEKSI & SERTIFIKAT
+           ----------------------------------------------------------- */
+        function setRating(topic, score) {
+            sfxCoin();
+            gameState.ratings[topic] = score;
+            const container = document.getElementById(`stars-${topic}`);
+            const spans = container.querySelectorAll('span');
+            spans.forEach((sp, idx) => {
+                sp.style.opacity = idx < score ? '1' : '0.28';
+            });
+        }
+
+        function generateCertificate() {
+            sfxPowerUp();
+            markWorldComplete(4);
+
+            const ans1 = document.getElementById('ref-q1').value.trim() || 'Permutasi memperhatikan urutan, sedangkan Kombinasi tidak memperhatikan urutan.';
+            const ans2 = document.getElementById('ref-q2').value.trim() || 'Belajar matematika dengan tema Super Mario sangat seru dan mudah dipahami!';
+
+            document.getElementById('cert-name').textContent = gameState.playerName;
+            document.getElementById('cert-coins').textContent = gameState.coins;
+            document.getElementById('cert-score').textContent = gameState.score;
+
+            document.getElementById('cert-rate-f').textContent = '⭐'.repeat(gameState.ratings.faktorial);
+            document.getElementById('cert-rate-p').textContent = '⭐'.repeat(gameState.ratings.permutasi);
+            document.getElementById('cert-rate-c').textContent = '⭐'.repeat(gameState.ratings.kombinasi);
+
+            document.getElementById('cert-ans-1').textContent = ans1;
+            document.getElementById('cert-ans-2').textContent = ans2;
+
+            document.getElementById('reflection-form-area').classList.add('hidden');
+            document.getElementById('certificate-printable').classList.remove('hidden');
+        }
+
+        /* -----------------------------------------------------------
+           7. GENERATOR AWAN RETRO OTOMATIS SAAT HALAMAN DIMUAT
+           ----------------------------------------------------------- */
+        window.onload = function () {
+            const container = document.getElementById('clouds-container');
+            const cloudConfigs = [
+                { top: '10%', duration: '38s', delay: '-5s', scale: 0.9 },
+                { top: '24%', duration: '52s', delay: '-20s', scale: 0.7 },
+                { top: '16%', duration: '45s', delay: '-32s', scale: 0.85 }
+            ];
+
+            cloudConfigs.forEach(cfg => {
+                const div = document.createElement('div');
+                div.className = 'cloud';
+                div.style.top = cfg.top;
+                div.style.animationDuration = cfg.duration;
+                div.style.animationDelay = cfg.delay;
+                div.style.transform = `scale(${cfg.scale})`;
+                div.innerHTML = `
+                    <svg width="110" height="44" viewBox="0 0 22 9">
+                        <rect x="6" y="0" width="10" height="2" fill="#ffffff"/>
+                        <rect x="3" y="2" width="16" height="2" fill="#ffffff"/>
+                        <rect x="1" y="4" width="20" height="3" fill="#ffffff"/>
+                        <rect x="2" y="7" width="18" height="2" fill="#d8e8ff"/>
+                    </svg>
+                `;
+                container.appendChild(div);
+            });
+        };
+    </script>
+</body>
+</html>
